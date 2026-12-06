@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = "marshrut:" + scope + ":";
-const cacheName = cachePrefix + "1.4.16";
+const cacheName = cachePrefix + "1.4.17";
 const assets = [
     "./", "./index.html", "./app.js", "./theme.css", "./seed-data.js",
     "./client-import-template.xlsx", "./manifest.webmanifest",

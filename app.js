@@ -13,9 +13,9 @@ function publicProfileKey() {
 }
 const KEY=publicProfileKey(), $=id=>document.getElementById(id), TOUR_KEY="courier-route-tour-v1", firstInstall=(()=>{try{return !localStorage.getItem(KEY)}catch(_){return false}})();
 const districts0=window.ROUTE_DISTRICTS || [];
-const seed=Array.isArray(window.ROUTE_SEED)?window.ROUTE_SEED:[], now=new Date(), today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10), APP_VERSION="1.4.16";
+const seed=Array.isArray(window.ROUTE_SEED)?window.ROUTE_SEED:[], now=new Date(), today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10), APP_VERSION="1.4.17";
 const DEFAULT_BASE=window.ROUTE_BASE || {address:"",lat:"",lon:""};
-const CHANGELOG=[{v:APP_VERSION,items:["Веб-версия перенесена в Marshrut. Сохранены профили предыдущих выпусков и обновлён офлайн-кеш."]},{v:"1.4.15",items:[
+const CHANGELOG=[{v:APP_VERSION,items:["В настройках добавлена кнопка RuStore. Ссылка появится после публикации приложения."]},{v:"1.4.16",items:["Веб-версия перенесена в Marshrut. Сохранены профили предыдущих выпусков и обновлён офлайн-кеш."]},{v:"1.4.15",items:[
     "Новое оформление «Маршрут» в светлой и тёмной темах.",
     "Новая иконка приложения. Поддержка разработчика открывается по ссылке."
 ]},{v:"1.4.14",items:[

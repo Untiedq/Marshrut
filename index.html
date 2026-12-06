@@ -78,7 +78,8 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 .client-info .contact-buttons > * { width:100%; min-width:0; min-height:32px; height:auto; line-height:1.2; margin:0; }
 .contact-buttons > :only-child { grid-column:1 / -1; max-width:160px; }
 #saturdayBtn[aria-pressed="true"] { background:#29583e; color:white; }
-.support { margin:14px 0; }
+.support { display:grid; justify-items:start; gap:8px; margin:14px 0; }
+.support button:disabled { opacity:.65; cursor:default; }
 .support > a { display:inline-block; text-decoration:none; }
 .archive-card { padding:12px 0; border-top:1px solid #e1e6eb; overflow-wrap:anywhere; }
 .client { grid-template-columns:28px minmax(0,1fr) max-content; column-gap:clamp(8px,2vw,12px); }
@@ -148,7 +149,9 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
   <details><summary>Импорт и экспорт</summary><div class="settings-actions"><button class="btn btn-soft" id="importBtn" type="button">Импорт XLSX</button><button class="btn btn-soft" id="templateBtn" type="button">Шаблон для импорта XLSX</button><button class="btn btn-soft" id="exportClientsBtn" type="button">Экспорт клиентов XLSX</button><button class="btn btn-soft" id="exportRoutesBtn" type="button">Экспорт маршрутов XLSX</button><button class="btn btn-soft" id="backupBtn" type="button">Полная копия XLSX</button><input id="fileInput" type="file" accept=".xlsx" hidden></div><div class="help">Импорт и экспорт всех данных выполняется в XLSX. Клиенту можно указать несколько адресов отдельными строками с одинаковым ID.</div></details>
   <details><summary>Обучение</summary><p class="help">Краткие подсказки по основным разделам приложения.</p><button class="btn btn-soft" id="startTutorialBtn" type="button">Показать обучение</button></details>
   <details><summary>История изменений — версия <span id="appVersion"></span></summary><div id="changelog" class="changelog"></div></details>
-  <div class="support"><a class="btn btn-soft" href="https://tips.yandex.ru/guest/payment/4097295" target="_blank" rel="noopener">Поддержать разработчика</a>
+  <div class="support">
+    <button class="btn btn-soft" type="button" disabled title="Приложение появится в RuStore после публикации">Скачать Android приложение в RuStore</button>
+    <a class="btn btn-soft" href="https://tips.yandex.ru/guest/payment/4097295" target="_blank" rel="noopener">Поддержать разработчика</a>
   </div>
   <div class="settings-reset"><button class="btn danger" id="factoryResetBtn" type="button">Сбросить до заводских настроек</button></div><div hidden><input id="shiftDate" type="date"><select id="shiftValue"></select><div id="shiftList"></div></div>
 </main>
