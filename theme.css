@@ -115,3 +115,6 @@ dialog::backdrop {background:#0b1c2b9c;}
 @media (prefers-reduced-motion:no-preference) {
     .nav-indicator,.tab,.btn,.client {transition:background-color .16s ease,color .16s ease,border-color .16s ease;}
 }
+.link-import {margin:16px 0;}
+.link-import .help {margin:8px 0;}
+#linkImportStatus:empty {display:none;}

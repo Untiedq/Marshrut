@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f6fa"><meta name="description" content="Планировщик доставок по районам">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png"><link rel="icon" href="./icon.svg" sizes="any" type="image/svg+xml">
 <title>Маршрут</title>
 <style>
 :root{--ink:#172c2b;--deep:#122d2d;--deep2:#214444;--lime:#d0f06d;--paper:#f4f6f1;--line:#e2e8e1;--muted:#75817b;--white:#fff}
@@ -79,7 +79,6 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 .contact-buttons > :only-child { grid-column:1 / -1; max-width:160px; }
 #saturdayBtn[aria-pressed="true"] { background:#29583e; color:white; }
 .support { display:grid; justify-items:start; gap:8px; margin:14px 0; }
-.support button:disabled { opacity:.65; cursor:default; }
 .support > a { display:inline-block; text-decoration:none; }
 .archive-card { padding:12px 0; border-top:1px solid #e1e6eb; overflow-wrap:anywhere; }
 .client { grid-template-columns:28px minmax(0,1fr) max-content; column-gap:clamp(8px,2vw,12px); }
@@ -129,7 +128,7 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
     <div class="field full"><label for="district">Район</label><select id="district"></select></div>
   </div>
   <p class="help">Чтобы передать в Яндекс Карты весь участок, добавьте координаты. Вставьте координаты в формате DD: широта, долгота, например 55.000000, 40.000000 или ссылку Яндекс Карт в поле «Координаты». Без координат приложение откроет адреса по одному.</p>
-  <div class="modalactions"><button type="button" class="danger" id="deleteBtn" type="button" hidden>Удалить</button><button type="button" class="btn btn-soft" data-close="clientDialog">Отмена</button><button type="submit" class="btn btn-lime">Сохранить</button></div>
+  <div class="modalactions"><button type="button" class="btn btn-soft" id="archiveClientBtn" hidden>В архив</button><button type="button" class="danger" id="deleteBtn" hidden>Удалить</button><button type="button" class="btn btn-soft" data-close="clientDialog">Отмена</button><button type="submit" class="btn btn-lime">Сохранить</button></div>
 </form></dialog>
 <dialog id="quickDistrictDialog"><form class="modal" id="quickDistrictForm"><div class="modalhead"><div><h2>Новый район</h2><div class="muted">Добавьте район доставки и выберите его сокращение.</div></div><button class="close" type="button" data-close="quickDistrictDialog">×</button></div><label class="field">Название района<input id="quickDistrictName" required maxlength="50" placeholder="Введите название района"></label><label class="field">Сокращение<input id="quickDistrictCode" maxlength="8" placeholder="Необязательно"></label><div class="modalactions"><button class="btn btn-soft" type="button" data-close="quickDistrictDialog">Отмена</button><button class="btn btn-lime" type="submit">Создать район</button></div></form></dialog>
 <dialog id="clearQueueDialog"><div class="modal"><div class="modalhead"><div><h2>Подтвердите действие</h2><div class="muted">Очистить очередь выбранного района и даты?</div></div><button class="close" type="button" data-close="clearQueueDialog">×</button></div><div class="modalactions"><button class="btn btn-soft" type="button" data-close="clearQueueDialog">Отмена</button><button class="btn danger" type="button" id="confirmClearQueue">Очистить очередь маршрута</button></div></div></dialog>
@@ -146,11 +145,17 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
   </details>
   <details><summary>Районы и база</summary><div class="district-add"><input id="newDistrict" maxlength="50" placeholder="Название нового района"><button class="btn btn-soft" id="addDistrictBtn" type="button">Добавить район</button></div><div class="district-editor" id="districtEditor"></div><div class="base-settings"><h3>Точка возврата — «База»</h3><div class="field"><label for="baseAddress">Адрес базы</label><input id="baseAddress" required maxlength="220"></div><div class="field"><label for="baseLat">Координаты DD (широта, долгота)</label><input id="baseLat" inputmode="decimal" placeholder="55.000000, 40.000000"></div></div><div class="modalactions"><button type="button" class="btn btn-lime" id="saveAreasBtn">Сохранить районы и базу</button></div></details>
   <details><summary>Напоминание о завтрашнем маршруте</summary><label class="toggle-row"><input id="reminderEnabled" type="checkbox"> Напоминать каждый день</label><label class="field">Время уведомления<input id="reminderTime" type="time" value="19:00"></label><div class="help" id="reminderStatus">В Android уведомление запланируется на устройстве.</div></details>
-  <details><summary>Импорт и экспорт</summary><div class="settings-actions"><button class="btn btn-soft" id="importBtn" type="button">Импорт XLSX</button><button class="btn btn-soft" id="templateBtn" type="button">Шаблон для импорта XLSX</button><button class="btn btn-soft" id="exportClientsBtn" type="button">Экспорт клиентов XLSX</button><button class="btn btn-soft" id="exportRoutesBtn" type="button">Экспорт маршрутов XLSX</button><button class="btn btn-soft" id="backupBtn" type="button">Полная копия XLSX</button><input id="fileInput" type="file" accept=".xlsx" hidden></div><div class="help">Импорт и экспорт всех данных выполняется в XLSX. Клиенту можно указать несколько адресов отдельными строками с одинаковым ID.</div></details>
+  <details><summary>Импорт и экспорт</summary><div class="settings-actions"><button class="btn btn-soft" id="importBtn" type="button">Импорт XLSX</button><button class="btn btn-soft" id="templateBtn" type="button">Шаблон для импорта XLSX</button><button class="btn btn-soft" id="exportClientsBtn" type="button">Экспорт клиентов XLSX</button><button class="btn btn-soft" id="exportRoutesBtn" type="button">Экспорт маршрутов XLSX</button><button class="btn btn-soft" id="backupBtn" type="button">Полная копия XLSX</button><input id="fileInput" type="file" accept=".xlsx" hidden></div>
+    <form id="linkImportForm" class="link-import">
+      <label class="field">Ссылка на таблицу клиентов XLSX<input id="importUrl" type="url" required placeholder="https://" autocomplete="off"></label>
+      <button id="importUrlBtn" type="submit" class="btn btn-soft">Импортировать по ссылке</button>
+      <p class="help">Подойдёт ссылка общего доступа Яндекс Диска или прямая HTTPS-ссылка на XLSX.</p>
+      <p id="linkImportStatus" role="status" aria-live="polite"></p>
+    </form><div class="help">Импорт и экспорт всех данных выполняется в XLSX. Клиенту можно указать несколько адресов отдельными строками с одинаковым ID.</div></details>
   <details><summary>Обучение</summary><p class="help">Краткие подсказки по основным разделам приложения.</p><button class="btn btn-soft" id="startTutorialBtn" type="button">Показать обучение</button></details>
   <details><summary>История изменений — версия <span id="appVersion"></span></summary><div id="changelog" class="changelog"></div></details>
   <div class="support">
-    <button class="btn btn-soft" type="button" disabled title="Приложение появится в RuStore после публикации">Скачать Android приложение в RuStore</button>
+    <button class="btn btn-soft" type="button" disabled title="Приложение появится после публикации в RuStore">Скачать Android приложение в RuStore</button>
     <a class="btn btn-soft" href="https://tips.yandex.ru/guest/payment/4097295" target="_blank" rel="noopener">Поддержать разработчика</a>
   </div>
   <div class="settings-reset"><button class="btn danger" id="factoryResetBtn" type="button">Сбросить до заводских настроек</button></div><div hidden><input id="shiftDate" type="date"><select id="shiftValue"></select><div id="shiftList"></div></div>
@@ -165,5 +170,7 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <dialog id="changelogDialog"><div class="modal"><div class="modalhead"><div><h2>История изменений</h2></div><button class="close" type="button" data-close="changelogDialog">×</button></div><div id="fullChangelog"></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./seed-data.js"></script>
+<script src="./release.js"></script>
 <script src="./app.js"></script>
+<script src="./link-import.js"></script>
 </body></html>

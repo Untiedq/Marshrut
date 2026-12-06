@@ -1,1 +1,1 @@
-// Public directory starts empty. Districts and clients are stored locally.
+// Empty public directory. Profiles are stored on this device.
