@@ -1,10 +1,44 @@
-const CACHE = "courier-route-cache-v18";
-const ASSETS = ["./", "./index.html", "./app.js", "./seed-data.js", "./trinity-logo.png", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
-self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
-self.addEventListener("activate", event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
-self.addEventListener("fetch", event => {
- if (event.request.method !== "GET") return;
- event.respondWith(caches.match(event.request).then(c => c || fetch(event.request).catch(() => caches.match("./index.html"))));
+const scope = self.registration.scope;
+const cachePrefix = "marshrut:" + scope + ":";
+const cacheName = cachePrefix + "1.4.16";
+const assets = [
+    "./", "./index.html", "./app.js", "./theme.css", "./seed-data.js",
+    "./client-import-template.xlsx", "./manifest.webmanifest",
+    "./icon.svg", "./icon-192.png", "./icon-512.png"
+];
+
+self.addEventListener("install", event => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(cacheName);
+        await cache.addAll(assets.map(path => new Request(new URL(path, scope), {cache: "reload"})));
+        await self.skipWaiting();
+    })());
 });
 
+self.addEventListener("activate", event => {
+    event.waitUntil((async () => {
+        for (const key of await caches.keys()) {
+            if (key.startsWith(cachePrefix) && key !== cacheName) await caches.delete(key);
+        }
+        await self.clients.claim();
+    })());
+});
 
+self.addEventListener("fetch", event => {
+    const request = event.request;
+    if (request.method !== "GET" || !request.url.startsWith(scope)) return;
+    event.respondWith((async () => {
+        const cache = await caches.open(cacheName);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        try {
+            return await fetch(request);
+        } catch (error) {
+            if (request.mode === "navigate") {
+                const page = await cache.match(new URL("index.html", scope));
+                if (page) return page;
+            }
+            throw error;
+        }
+    })());
+});
