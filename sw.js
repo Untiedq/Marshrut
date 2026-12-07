@@ -1,10 +1,10 @@
 const scope = self.registration.scope;
 const cachePrefix = "marshrut:" + scope + ":";
-const cacheName = cachePrefix + "personal-1.4.19";
+const cacheName = cachePrefix + "personal-1.4.20";
 const assets = [
     "./", "./index.html", "./app.js", "./release.js", "./link-import.js", "./favicon-32.png", "./theme.css", "./seed-data.js",
     "./client-import-template.xlsx", "./manifest.webmanifest",
-    "./icon.svg", "./icon-192.png", "./icon-512.png"
+    "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install", event => {
