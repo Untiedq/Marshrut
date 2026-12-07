@@ -153,7 +153,7 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
       <p class="help">Подойдёт ссылка общего доступа Яндекс Диска или прямая HTTPS-ссылка на XLSX.</p>
       <p id="linkImportStatus" role="status" aria-live="polite"></p>
     </form><div class="help">Импорт и экспорт всех данных выполняется в XLSX. Клиенту можно указать несколько адресов отдельными строками с одинаковым ID.</div></details>
-  <details><summary>Обучение</summary><p class="help">Краткие подсказки по основным разделам приложения.</p><button class="btn btn-soft" id="startTutorialBtn" type="button">Показать обучение</button></details>
+  <details><summary>Обучение</summary><p class="help">Пройдите подсказки по порядку или выберите нужную тему из списка.</p><button class="btn btn-soft" id="startTutorialBtn" type="button">Показать обучение</button></details>
   <details><summary>История изменений — версия <span id="appVersion"></span></summary><div id="changelog" class="changelog"></div></details>
   <div class="support">
     <button class="btn btn-soft" type="button" disabled title="Приложение появится после публикации в RuStore">Скачать Android приложение в RuStore</button>
@@ -167,7 +167,16 @@ body{zoom:var(--ui-scale,1)}.voice-btn{border:1px solid #dfe4ea;background:#fff;
 <dialog id="barcodeDialog"><form class="modal" id="barcodeForm"><div class="modalhead"><div><h2 id="barcodeDialogTitle">Новый штрихкод</h2></div><button class="close" type="button" data-close="barcodeDialog">×</button></div><input id="barcodeId" type="hidden"><label class="field">Код<input id="barcodeValue" required maxlength="120" inputmode="numeric"></label><label class="field">Название<input id="barcodeName" required maxlength="80" placeholder="Например, коробка фильтров"></label><label class="toggle-row"><input id="barcodeFavorite" type="checkbox"> В избранное</label><div class="modalactions"><button class="btn danger" id="deleteBarcodeBtn" type="button" hidden>Удалить</button><button class="btn btn-soft" type="button" data-close="barcodeDialog">Отмена</button><button class="btn btn-lime" type="submit">Сохранить</button></div></form></dialog>
 <dialog id="scanDialog"><div class="modal"><div class="modalhead"><div><h2>Сканирование штрихкода</h2><div class="muted" id="scanStatus">Наведите камеру на код.</div></div><button class="close" type="button" id="stopScanBtn">×</button></div><video id="scanVideo" playsinline muted></video><label class="field">Или введите код вручную<input id="manualBarcode" inputmode="numeric"></label><div class="modalactions"><button class="btn btn-soft" type="button" data-close="scanDialog">Закрыть</button><button class="btn btn-lime" type="button" id="useManualBarcode">Продолжить</button></div></div></dialog>
 <dialog id="factoryResetDialog"><div class="modal"><div class="modalhead"><div><h2>Сбросить приложение?</h2><div class="muted">Удалятся добавленные клиенты, маршруты, смены, штрихкоды и настройки. Восстановится исходный список клиентов.</div></div></div><div class="modalactions"><button class="btn btn-soft" type="button" data-close="factoryResetDialog">Отмена</button><button class="btn danger" type="button" id="confirmFactoryReset">Сбросить данные</button></div></div></dialog>
-<dialog id="tutorialDialog"><div class="modal"><div class="modalhead"><div><h2 id="tutorialTitle">Обучение</h2><div class="muted" id="tutorialProgress"></div></div><button class="close" type="button" data-close="tutorialDialog">×</button></div><p id="tutorialText" class="tutorial-text"></p><div class="modalactions"><button class="btn btn-soft" type="button" id="tutorialPrev">Назад</button><button class="btn btn-soft" type="button" data-close="tutorialDialog">Пропустить</button><button class="btn btn-lime" type="button" id="tutorialNext">Далее</button></div></div></dialog>
+<dialog id="tutorialDialog" aria-label="Обучение"><div class="modal">
+  <div class="modalhead"><label class="field" for="tutorialTopic">Выбрать тему<select id="tutorialTopic"></select></label><button class="close" type="button" data-close="tutorialDialog" aria-label="Закрыть обучение">×</button></div>
+  <div aria-live="polite" aria-atomic="true">
+    <div class="muted" id="tutorialProgress"></div>
+    <h2 id="tutorialTitle"></h2>
+    <div id="tutorialText" class="tutorial-text"></div>
+  </div>
+  <button class="textbtn" type="button" id="tutorialOpen">Показать в приложении</button>
+  <div class="modalactions"><button class="btn btn-soft" type="button" id="tutorialPrev">Назад</button><button class="btn btn-soft" type="button" data-close="tutorialDialog">Пропустить</button><button class="btn btn-lime" type="button" id="tutorialNext">Далее</button></div>
+</div></dialog>
 <dialog id="changelogDialog"><div class="modal"><div class="modalhead"><div><h2>История изменений</h2></div><button class="close" type="button" data-close="changelogDialog">×</button></div><div id="fullChangelog"></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./seed-data.js"></script>

@@ -240,7 +240,134 @@ const PRODUCTION_WORK_DAYS={2026:[15,19,21,22,19,21,23,21,22,22,20,22],2027:[15,
     save();
 }
 $("calendarGrid").addEventListener("click",e=>{const b=e.target.closest("[data-calendar-date]");if(!b)return;calendarSelected=b.dataset.calendarDate;const d=new Date(calendarSelected+"T12:00:00");calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(!state.shifts[calendarSelected])state.shifts[calendarSelected]="R";renderCalendar()});$("calendarShiftValue").addEventListener("change",()=>{state.shifts[calendarSelected]=$("calendarShiftValue").value;renderCalendar();renderShifts();save()});$("calendarPrev").addEventListener("click",()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()});$("calendarNext").addEventListener("click",()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()});
-const TOUR_STEPS=[["Выберите район и клиентов","Сначала выберите район сверху, затем отметьте клиентов флажками. Кнопки «+ Клиент» и «+ Район» добавляют записи."],["Проверьте адреса","Откройте карточку клиента, чтобы изменить телефон, адрес и координаты. Координаты вводятся в формате DD: широта, долгота. Для нескольких адресов выберите нужный перед доставкой."],["Соберите очередь","Очередь справа показывает порядок доставок. Удерживайте значок перетаскивания, чтобы менять порядок; после доставки отметьте точку или нажмите «Пропустить точку»."],["Смены и штрихкоды","Внизу доступны календарь смен и штрихкоды. Штрихкод можно сканировать камерой или с фото; нажатие на сохранённый код показывает его для повторного сканирования."],["Импортируйте и отправляйте XLSX","В настройках импортируйте таблицы или создайте экспорт. После создания файла откроется меню «Поделиться», если устройство поддерживает отправку."]];let tutorialIndex=0;function renderTutorial(){const step=TOUR_STEPS[tutorialIndex];$("tutorialTitle").textContent=step[0];$("tutorialText").textContent=step[1];$("tutorialProgress").textContent=(tutorialIndex+1)+" из "+TOUR_STEPS.length;$("tutorialPrev").disabled=tutorialIndex===0;$("tutorialNext").textContent=tutorialIndex===TOUR_STEPS.length-1?"Завершить":"Далее"}function showTutorial(){tutorialIndex=0;renderTutorial();$("tutorialDialog").showModal()}$("tutorialPrev").addEventListener("click",()=>{if(tutorialIndex>0){tutorialIndex--;renderTutorial()}});$("tutorialNext").addEventListener("click",()=>{if(tutorialIndex<TOUR_STEPS.length-1){tutorialIndex++;renderTutorial()}else $("tutorialDialog").close()});$("startTutorialBtn").addEventListener("click",showTutorial);
+const tutorialSections = [
+    {name: "Маршрут", topics: [
+        {title: "Выберите район", target: "tabs", tips: [
+            "Нажмите название района на вкладке «Маршрут». Число рядом показывает, сколько в нём активных клиентов.",
+            "Если справочник пуст, нажмите «＋ Район», а затем «＋ Клиент». Готовую таблицу можно загрузить в настройках через «Импорт и экспорт»."
+        ]},
+        {title: "Найдите клиента и свяжитесь с ним", target: "search", tips: [
+            "Ищите по имени, адресу, телефону или комментарию. Кнопка с микрофоном позволяет продиктовать запрос, если устройство поддерживает распознавание речи.",
+            "«Работает в субботу» оставляет в списке клиентов с этой отметкой. В карточке нажмите «Показать на карте» или номер телефона, чтобы позвонить."
+        ]},
+        {title: "Добавьте адреса клиента", target: "clients", tips: [
+            "Нажмите карандаш на карточке. Здесь можно изменить район, телефон и комментарий, отметить работу в субботу и необходимость звонка перед выездом.",
+            "Если документы нужны в офисе, а товар на складе, нажмите «＋ Добавить адрес» и подпишите обе точки. Для навигации укажите широту и долготу каждого адреса."
+        ]},
+        {title: "Соберите очередь доставок", target: "routeList", tips: [
+            "Отметьте флажком каждый адрес, куда нужно заехать. У одного клиента можно выбрать сразу несколько точек. Повторное нажатие снимает адрес с маршрута.",
+            "В очереди меняйте порядок стрелками или удерживайте ⠿ и перетаскивайте точку. «Очистить очередь» убирает остановки выбранного района на этот день."
+        ]},
+        {title: "Запустите навигацию", target: "openRoute", tips: [
+            "Нажмите «Начать маршрут» и выберите Яндекс Карты или Яндекс Навигатор. Приложение запомнит выбор. Его можно изменить в настройках интерфейса.",
+            "Один участок вмещает до 19 адресов. Если у всех есть координаты, они откроются вместе. Если координат не хватает, откроется первая точка. Ссылка «Открыть Яндекс Карты в браузере» тоже требует координат у всех точек участка."
+        ]},
+        {title: "Отмечайте доставки и пропуски", target: "nextStop", tips: [
+            "Нажмите «Доставлено — к следующей», чтобы отметить адрес галочкой и вернуться к навигации, если впереди есть остановки. Если вручить заказ не удалось, нажмите «Пропустить точку» — адрес получит красный крестик.",
+            "Чтобы вернуть пропущенную точку в работу, нажмите крестик в очереди. Перед возвратом на базу приложение предложит проверить незавершённые доставки. Затем можно построить путь на базу или завершить маршрут."
+        ]}
+    ]},
+    {name: "Смены", topics: [
+        {title: "Заполните календарь смен", target: "calendarGrid", tips: [
+            "Стрелками выберите месяц, нажмите дату и задайте смену. Доступны «Рабочий», «Выходной» и настроенные районы.",
+            "В календаре видно сокращение района, а если оно не задано — полное название. Сокращения задаются в «Настройки → Районы и база». Под календарём сравните число выбранных смен с нормой рабочих дней."
+        ]}
+    ]},
+    {name: "Штрихкоды", topics: [
+        {title: "Сохраните штрихкод", target: "scanBarcodeBtn", tips: [
+            "Нажмите «Сканировать камерой» и разрешите доступ к камере или выберите «С фото». Распознавание зависит от устройства и браузера.",
+            "Добавить код можно и вручную. Введите цифры или текст, дайте коду понятное название и при необходимости отметьте «В избранное»."
+        ]},
+        {title: "Покажите код сканеру", target: "barcodeList", tips: [
+            "Нажмите на значение сохранённого кода, чтобы развернуть штрихкод для сканирования. «Копировать» копирует само значение.",
+            "Избранные коды отмечены звездой. Удерживайте ⠿, чтобы переставить плитки. Через «Изменить» можно исправить код, снять звезду или удалить запись."
+        ]}
+    ]},
+    {name: "Настройки", topics: [
+        {title: "Настройте экран и навигацию", target: "themeMode", tips: [
+            "В разделе «Интерфейс» выберите светлую, тёмную или системную тему и удобный масштаб. Книжную ориентацию можно зафиксировать, если устройство это поддерживает.",
+            "В поле «Навигация по умолчанию» выберите приложение Яндекса или верните вариант «Спрашивать при запуске»."
+        ]},
+        {title: "Найдите клиента в архиве", target: "archiveList", tips: [
+            "Если клиент временно не принимает доставки, откройте его карточку и нажмите «В архив». Карточка получит статус «Архив» и исчезнет из списка для маршрута.",
+            "В «Архиве клиентов» видны также карточки со статусом «Закрыт». Выберите район и нажмите «Восстановить», чтобы клиент снова появился на главной."
+        ]},
+        {title: "Настройте районы и базу", target: "baseAddress", tips: [
+            "В разделе «Районы и база» можно добавить и переименовать район, изменить его сокращение, адрес и координаты точки возврата. Нажмите «Сохранить районы и базу».",
+            "При удалении района его клиенты переходят в архив. В окне подтверждения выберите, куда перенести назначенные этому району смены."
+        ]},
+        {title: "Включите напоминание о смене", target: "reminderEnabled", tips: [
+            "Откройте «Напоминание о завтрашнем маршруте», включите ежедневное уведомление и задайте время. Расписание берётся из календаря смен.",
+            window.AndroidBridge ? "Разрешите уведомления приложения. Android планирует напоминание на устройстве." : "Разрешите уведомления в браузере. В веб-версии напоминание срабатывает, пока приложение открыто."
+        ]},
+        {title: "Импортируйте клиентов", target: "importUrl", tips: [
+            "В разделе «Импорт и экспорт» скачайте «Шаблон для импорта XLSX». Для двух адресов одного клиента отведите по строке на адрес и повторите ID клиента.",
+            "Нажмите «Импорт XLSX» для файла или вставьте общедоступную ссылку Яндекс Диска либо прямую HTTPS-ссылку на XLSX и нажмите «Импортировать по ссылке». В книге клиентов с листами по районам названия листов задают районы."
+        ]},
+        {title: "Экспортируйте и восстановите данные", target: "backupBtn", tips: [
+            "Экспорт клиентов и экспорт маршрутов создают отдельные XLSX. Сохраните файл или отправьте его через доступное на устройстве меню. Для импорта маршрута в справочнике должны быть его клиенты.",
+            "Для переноса на другое устройство выберите «Полная копия XLSX». Она включает клиентов, районы, базу, очереди, смены, штрихкоды и настройки. На другом устройстве восстановите её через «Импорт XLSX»."
+        ]},
+        {title: "Обновления, поддержка и сброс", target: "changelog", tips: [
+            window.AndroidBridge ? "В «Истории изменений» указаны версия и нововведения. «Открыть в web-версии» ведёт на сайт. Чтобы перенести туда свои данные, используйте полную копию XLSX." : "В «Истории изменений» указаны версия и нововведения. Для быстрого запуска с телефона добавьте сайт на главный экран через меню браузера.",
+            "Внизу настроек есть «Поддержать разработчика». Сброс до заводских настроек удаляет пользовательские записи и настройки, поэтому сначала сохраните полную копию. Вернитесь в «Обучение», чтобы открыть любую подсказку."
+        ]}
+    ]}
+];
+
+const tutorialTopics = [];
+const topicPicker = $("tutorialTopic");
+for (const section of tutorialSections) {
+    const group = document.createElement("optgroup");
+    group.label = section.name;
+    for (const topic of section.topics) {
+        group.append(new Option(topic.title, String(tutorialTopics.length)));
+        tutorialTopics.push({...topic, section: section.name});
+    }
+    topicPicker.append(group);
+}
+let tutorialIndex = 0;
+function renderTutorial(index) {
+    tutorialIndex = index;
+    const topic = tutorialTopics[index];
+    topicPicker.value = String(index);
+    $("tutorialProgress").textContent = topic.section + " · " + (index + 1) + " из " + tutorialTopics.length;
+    $("tutorialTitle").textContent = topic.title;
+    $("tutorialText").replaceChildren(...topic.tips.map(text => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = text;
+        return paragraph;
+    }));
+    $("tutorialPrev").disabled = index === 0;
+    $("tutorialNext").textContent = index === tutorialTopics.length - 1 ? "Завершить" : "Далее";
+}
+function showTutorial() {
+    renderTutorial(0);
+    $("tutorialDialog").showModal();
+}
+topicPicker.addEventListener("change", () => renderTutorial(Number(topicPicker.value)));
+$("tutorialPrev").addEventListener("click", () => renderTutorial(tutorialIndex - 1));
+$("tutorialNext").addEventListener("click", () => {
+    if (tutorialIndex + 1 < tutorialTopics.length) renderTutorial(tutorialIndex + 1);
+    else $("tutorialDialog").close();
+});
+$("tutorialOpen").addEventListener("click", () => {
+    const target = $(tutorialTopics[tutorialIndex].target);
+    const pageHash = "#" + target.closest(".page").id;
+    const reveal = () => {
+        const details = target.closest("details");
+        if (details) details.open = true;
+        const anchor = target.firstElementChild && target.clientHeight > window.innerHeight / 2 ? target.firstElementChild : target;
+        anchor.scrollIntoView({block: "center"});
+    };
+    $("tutorialDialog").close();
+    if (location.hash === pageHash) reveal();
+    else {
+        window.addEventListener("hashchange", reveal, {once: true});
+        location.hash = pageHash;
+    }
+});
+$("startTutorialBtn").addEventListener("click", showTutorial);
 function renderChangelog(){const html=CHANGELOG.map(x=>'<div class="change-entry"><b>Версия '+esc(x.v)+'</b>'+x.items.map(t=>'<div>• '+esc(t)+'</div>').join("")+'</div>').join("");$("changelog").innerHTML=html;$("fullChangelog").innerHTML=html}
 function openSettings(){renderDistrictEditor();$("baseAddress").value=state.base.address||DEFAULT_BASE.address;$("baseLat").value=state.base.lat&&state.base.lon?state.base.lat+", "+state.base.lon:state.base.lat||"";$("uiScale").value=String(state.settings.uiScale||1);$("navigationApp").value=state.settings.navigationApp||"ask";$("portraitLock").checked=!!state.settings.portraitLock;$("reminderEnabled").checked=!!state.settings.reminderEnabled;$("reminderTime").value=state.settings.reminderTime||"19:00";$("appVersion").textContent=APP_VERSION;renderShifts();renderBarcodes();renderChangelog();renderArchive();save()}
 function showSelectedPage(){

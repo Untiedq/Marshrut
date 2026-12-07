@@ -118,3 +118,9 @@ dialog::backdrop {background:#0b1c2b9c;}
 .link-import {margin:16px 0;}
 .link-import .help {margin:8px 0;}
 #linkImportStatus:empty {display:none;}
+#tutorialDialog .modalhead .field { flex: 1; min-width: 0; }
+#tutorialTopic { width: 100%; }
+#tutorialTitle { margin: .35em 0; }
+#tutorialText { min-height: 0; margin: .75em 0; }
+#tutorialText p { margin: .6em 0; }
+#tutorialOpen { margin-bottom: 1em; }
